@@ -12,8 +12,13 @@ from .svg import Canvas
 from .terminal import Grid, Span, cells
 
 CONTACTS = ('telegram', 'discord', 'vk')
+PLATFORMS = ('kaggle', 'codeforces')
 ASSETS = Path(__file__).resolve().parents[1] / 'assets' / 'contacts'
 SVG = '{http://www.w3.org/2000/svg}'
+
+
+def platform_services(config):
+    return tuple(service for service in PLATFORMS if service in config['contacts'])
 
 
 def contact_url(config, service):
@@ -29,7 +34,7 @@ def badge_width(config, service):
     return math.ceil(54 + cells(config['contacts'][service]['label']) * 7.8)
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=len(CONTACTS) + len(PLATFORMS))
 def mark(service):
     item = json.loads((ASSETS/'manifest.json').read_text(encoding='utf-8'))[service]
     raw = (ASSETS/item['file']).read_bytes()

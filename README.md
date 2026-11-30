@@ -30,3 +30,16 @@
   <img src="profile/toolbox-light.svg" alt="Python, Java, C++, SQL, Bash; data science, ML, desktop, backend and Linux tools." width="900">
 </picture>
 </p>
+
+<p align="center">
+  <a href="https://www.kaggle.com/fiudeus" title="Kaggle: fiudeus"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/contact-kaggle-dark.svg"><img src="profile/contact-kaggle-light.svg" alt="Kaggle: fiudeus" width="101" height="28"></picture></a> &nbsp; <a href="https://codeforces.com/profile/F1udeus" title="Codeforces: F1udeus"><picture><source media="(prefers-color-scheme: dark)" srcset="profile/contact-codeforces-dark.svg"><img src="profile/contact-codeforces-light.svg" alt="Codeforces: F1udeus" width="132" height="28"></picture></a>
+</p>
+
+<p align="center">
+<picture>
+  <source media="(max-width: 660px) and (prefers-color-scheme: dark)" srcset="profile/achievements-compact-dark.svg">
+  <source media="(max-width: 660px)" srcset="profile/achievements-compact-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="profile/achievements-dark.svg">
+  <img src="profile/achievements-light.svg" alt="Achievements. AI Challenge 2026 (AIIJC), 1st place, The Sigmoid Tangents / University students, MWS AI &amp; VisionLabs / AI-generated image edit detection. Leaders of Digital Transformation 2026, Finalist, VK Tech / Digital Presentation Designer. Technological Sports Cup 2025, Junior finalist, Algorithmic programming. Samsung Innovation Campus, With distinction, Big Data track. Research, 2 articles, Indexed in RINC / eLIBRARY.RU." width="900">
+</picture>
+</p>

@@ -26,11 +26,41 @@ motion = true
 home = "Fiudeus@github: ~ — zsh"
 fastfetch = "fastfetch"
 toolbox = "~/toolbox"
+achievements = "~/achievements"
 
 [commands]
 welcome = "cat welcome.ans"
 about = "fastfetch --logo none"
 toolbox = "tree ~/toolbox --noreport"
+achievements = "cat achievements.ans"
+
+[[achievements]]
+title = "AI Challenge 2026 (AIIJC)"
+status = "1st place"
+details = [
+  "The Sigmoid Tangents / University students",
+  "MWS AI & VisionLabs / AI-generated image edit detection",
+]
+
+[[achievements]]
+title = "Leaders of Digital Transformation 2026"
+status = "Finalist"
+details = ["VK Tech / Digital Presentation Designer"]
+
+[[achievements]]
+title = "Technological Sports Cup 2025"
+status = "Junior finalist"
+details = ["Algorithmic programming"]
+
+[[achievements]]
+title = "Samsung Innovation Campus"
+status = "With distinction"
+details = ["Big Data track"]
+
+[[achievements]]
+title = "Research"
+status = "2 articles"
+details = ["Indexed in RINC / eLIBRARY.RU"]
 
 [toolbox]
 style = "panels"
@@ -67,6 +97,18 @@ label = "VK"
 username = "businessqoose"
 url = "https://vk.ru/businessqoose"
 accent = "contact_vk"
+
+[contacts.kaggle]
+label = "Kaggle"
+username = "fiudeus"
+url = "https://www.kaggle.com/fiudeus"
+accent = "contact_telegram"
+
+[contacts.codeforces]
+label = "Codeforces"
+username = "F1udeus"
+url = "https://codeforces.com/profile/F1udeus"
+accent = "contact_discord"
 
 [themes.dark]
 base = "#1e1e2e"

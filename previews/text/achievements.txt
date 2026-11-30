@@ -1,0 +1,17 @@
+Fiudeus@github ~ $ cat achievements.ans
+
+      AI Challenge 2026 (AIIJC)                                              1st place
+      The Sigmoid Tangents / University students
+      MWS AI & VisionLabs / AI-generated image edit detection
+
+      Leaders of Digital Transformation 2026                                  Finalist
+      VK Tech / Digital Presentation Designer
+
+      Technological Sports Cup 2025                                    Junior finalist
+      Algorithmic programming
+
+      Samsung Innovation Campus                                       With distinction
+      Big Data track
+
+      Research                                                              2 articles
+      Indexed in RINC / eLIBRARY.RU

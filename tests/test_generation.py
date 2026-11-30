@@ -31,7 +31,7 @@ class GenerationTests(unittest.TestCase):
             for theme in ('dark', 'light'):
                 with self.subTest(compact=compact, theme=theme):
                     scenes = build_scenes(self.config, self.stats, compact, theme)
-                    self.assertEqual(set(scenes), {'session','fastfetch','toolbox'})
+                    self.assertEqual(set(scenes), {'session','fastfetch','toolbox','achievements'})
                     for canvas in scenes.values():
                         xml = canvas.render()
                         root = ET.fromstring(xml)
@@ -156,13 +156,35 @@ class GenerationTests(unittest.TestCase):
         self.assertIn('Scikit-learn',text)
         self.assertIn('Mathematics',text)
 
-    def test_generated_readme_links_contacts_and_separates_the_three_scenes(self):
+    def test_achievements_use_the_approved_copy_and_right_aligned_results(self):
+        from scripts.generate import transcript
+
+        scenes = build_scenes(self.config, self.stats)
+        self.assertIn('achievements', scenes)
+        output = transcript(scenes['achievements'])
+        records = [
+            ('AI Challenge 2026 (AIIJC)', '1st place'),
+            ('Leaders of Digital Transformation 2026', 'Finalist'),
+            ('Technological Sports Cup 2025', 'Junior finalist'),
+            ('Samsung Innovation Campus', 'With distinction'),
+            ('Research', '2 articles'),
+        ]
+        for title, status in records:
+            with self.subTest(title=title):
+                line = next(line for line in output.splitlines() if title in line)
+                self.assertEqual(line.index(title), 6)
+                self.assertEqual(len(line), 86)
+                self.assertTrue(line.endswith(status))
+        self.assertIn('Indexed in RINC / eLIBRARY.RU', output)
+        self.assertNotIn('20th', output)
+
+    def test_generated_readme_links_badges_and_separates_the_terminal_windows(self):
         from scripts.generate import generate
 
         class Readme(HTMLParser):
             def __init__(self):
                 super().__init__()
-                self.links, self.images = [], []
+                self.links, self.images, self.achievement_sources = [], [], []
 
             def handle_starttag(self, tag, attrs):
                 attrs = dict(attrs)
@@ -170,6 +192,8 @@ class GenerationTests(unittest.TestCase):
                     self.links.append(attrs['href'])
                 if tag == 'img':
                     self.images.append(attrs['src'])
+                if tag == 'source' and 'achievements-' in attrs['srcset']:
+                    self.achievement_sources.append((attrs['media'], attrs['srcset']))
 
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
@@ -181,6 +205,8 @@ class GenerationTests(unittest.TestCase):
                 'https://t.me/fiudeus',
                 'https://discord.com/users/735903901622206575',
                 'https://vk.ru/businessqoose',
+                'https://www.kaggle.com/fiudeus',
+                'https://codeforces.com/profile/F1udeus',
             ])
             self.assertEqual(readme.images, [
                 'profile/session-light.svg',
@@ -190,8 +216,16 @@ class GenerationTests(unittest.TestCase):
                 'profile/fastfetch-light.svg',
                 'profile/ansi-palette-light.svg',
                 'profile/toolbox-light.svg',
+                'profile/contact-kaggle-light.svg',
+                'profile/contact-codeforces-light.svg',
+                'profile/achievements-light.svg',
             ])
-            for service in ('telegram', 'discord', 'vk'):
+            self.assertEqual(readme.achievement_sources, [
+                ('(max-width: 660px) and (prefers-color-scheme: dark)', 'profile/achievements-compact-dark.svg'),
+                ('(max-width: 660px)', 'profile/achievements-compact-light.svg'),
+                ('(prefers-color-scheme: dark)', 'profile/achievements-dark.svg'),
+            ])
+            for service in ('telegram', 'discord', 'vk', 'kaggle', 'codeforces'):
                 for theme in ('dark', 'light'):
                     svg = ET.parse(out/'profile'/f'contact-{service}-{theme}.svg').getroot()
                     self.assertNotIn('735903901622206575', ET.tostring(svg, encoding='unicode'))

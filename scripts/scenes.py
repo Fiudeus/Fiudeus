@@ -1,6 +1,7 @@
-"""Three terminal windows with shared chrome and character-cell content."""
+"""Terminal windows with shared chrome and character-cell content."""
 from datetime import date, datetime, timezone
 import re
+from textwrap import wrap
 
 from . import art, motion
 from .svg import Canvas
@@ -13,11 +14,13 @@ def mix(first, second, amount):
     b = [int(second[i:i+2],16) for i in (1,3,5)]
     return '#'+''.join(f'{round(x+(y-x)*amount):02x}' for x,y in zip(a,b))
 
-def frame(config, theme, compact, name, rows, static=False):
+def frame(config, theme, compact, name, rows, static=False, *, metrics=None):
     options, palette = config['terminal'], config['themes'][theme]
     width = 540 if compact else 900
     cols = options['compact_cols'] if compact else options['desktop_cols']
     size, pitch = options['font_size'], options['line_height']
+    if metrics is not None:
+        cols, size, pitch = metrics
     x = (width-cols*size*.6)/2
     margin, title_height, content_top = 8, 34, 60
     height = content_top + rows*pitch + 24
@@ -256,6 +259,52 @@ def toolbox(config, stats, theme, compact, static,style=None):
     return c
 
 
+def achievement_lines(text, width):
+    if cells(text) <= width:
+        return (text,)
+    return tuple(
+        line
+        for part in text.split(' / ')
+        for line in wrap(part, width, break_long_words=False, break_on_hyphens=False)
+    )
+
+
+def achievements(config, theme, compact):
+    metrics = (40, 21, 27) if compact else None
+    cols = metrics[0] if metrics else config['terminal']['desktop_cols']
+    indent = 2 if compact else 6
+    right = cols if compact else cols - indent
+    row = 2
+    entries = []
+
+    for i, item in enumerate(config['achievements']):
+        status = item['status']
+        status_col = 0 if compact else right - cells(status)
+        entries.append((status_col, row, Span(status, 'red' if i == 0 else 'lavender', True)))
+        if compact:
+            row += 1
+        title_width = right - indent if compact else status_col - indent - 2
+        if title_width <= 0:
+            raise ValueError(f'Achievement status is too wide: {status!r}')
+        for line in achievement_lines(item['title'], title_width):
+            entries.append((indent, row, Span(line, 'text')))
+            row += 1
+        for detail in item.get('details', ()):
+            for line in achievement_lines(detail, right - indent):
+                entries.append((indent, row, Span(line, 'muted')))
+                row += 1
+        row += 1
+
+    canvas, grid = frame(config, theme, compact, 'achievements', row - 1, static=True, metrics=metrics)
+    prompt(grid, config, 0, config['commands']['achievements'])
+    for col, row, span in entries:
+        grid.write(col, row, span)
+    return canvas
+
+
 def build_scenes(config, stats, compact=False, theme='dark', static=False):
-    return {name:builder(config,stats,theme,compact,static) for name,builder in (
+    scenes = {name:builder(config,stats,theme,compact,static) for name,builder in (
         ('session',session),('fastfetch',fastfetch),('toolbox',toolbox))}
+    if config.get('achievements'):
+        scenes['achievements'] = achievements(config, theme, compact)
+    return scenes

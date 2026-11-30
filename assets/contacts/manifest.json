@@ -19,5 +19,19 @@
     "git_blob": "2eed8993d5dc9e38cd0052c747f9cdfc66d8f8aa",
     "license": "CC0-1.0",
     "sha256": "6d4d76617e0ada1a31772633fcf80070ab4f6e9e3b6a704158d08e982148a151"
+  },
+  "kaggle": {
+    "file": "kaggle.svg",
+    "source": "https://github.com/simple-icons/simple-icons/blob/f4c5a23ffd30f21e0667ea14b773a3d08d15969e%5E/icons/kaggle.svg",
+    "git_blob": "cb2b5b81d45712fb27d141270b6dacd97080ce20",
+    "sha256": "4b3868d82793ac74fce80b990984f1d1e36940ec2cde1aa2d1343ddcd169075f",
+    "license": "CC0-1.0"
+  },
+  "codeforces": {
+    "file": "codeforces.svg",
+    "source": "https://github.com/simple-icons/simple-icons/blob/c37b20d397a710fdd402aae3cb643b820b142074/icons/codeforces.svg",
+    "git_blob": "8e66761c1191bbe4188607c8bb7d72f475fe6b15",
+    "sha256": "50cbd80d30aab178a3a8ea2d94a113c76f0f1a754f74d071dc00d7d8246e929e",
+    "license": "CC0-1.0"
   }
 }

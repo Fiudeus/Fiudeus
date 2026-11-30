@@ -61,15 +61,23 @@ try{
     await page.setContent(`<!doctype html><base href="${base}/"><style>body{margin:0;padding:16px;font:16px/1.5 system-ui;background:${theme==='dark'?'#0d1117':'white'}}main{max-width:840px;margin:auto}img{max-width:100%;height:auto;vertical-align:baseline}p{margin:0 0 16px}p[align=center]{text-align:center}</style><main>${readme}</main>`);
     await page.waitForFunction(()=>[...document.images].every(img=>img.complete&&img.naturalWidth>0));
     const sources=await page.locator('img').evaluateAll(nodes=>nodes.map(img=>img.currentSrc));
-    for(const [index,source] of sources.entries())assert.ok(source.endsWith(`${index===0&&motion==='reduce'?'-still':''}-${theme}.svg`)&&!source.includes('-compact'),source);
-    assert.deepEqual(await page.locator('img[width="900"]').evaluateAll(nodes=>nodes.map(img=>img.naturalWidth)),[900,900,900],
-      'Profile README must keep its wide composition even with a narrow logical viewport or high display scaling');
+    const compactAchievements=width<=660;
+    const images=[
+      motion==='reduce'?'session-still':'session',
+      'contact-telegram','contact-discord','contact-vk','fastfetch','ansi-palette',
+      'toolbox','contact-kaggle','contact-codeforces',
+      compactAchievements?'achievements-compact':'achievements',
+    ];
+    assert.deepEqual(sources,images.map(name=>`${base}/profile/${name}-${theme}.svg`));
+    assert.deepEqual(await page.locator('img[width="900"]').evaluateAll(nodes=>nodes.map(img=>img.naturalWidth)),
+      [900,900,900,compactAchievements?540:900],'Only achievements uses a compact image in the README');
     assert.deepEqual(await page.locator('main a').evaluateAll(nodes=>nodes.map(node=>node.href)),[
-      'https://t.me/fiudeus','https://discord.com/users/735903901622206575','https://vk.ru/businessqoose']);
+      'https://t.me/fiudeus','https://discord.com/users/735903901622206575','https://vk.ru/businessqoose',
+      'https://www.kaggle.com/fiudeus','https://codeforces.com/profile/F1udeus']);
     const separators=await page.locator('p img:not([width="900"])').evaluateAll(nodes=>nodes.map(img=>{
       const box=img.getBoundingClientRect();return{width:box.width,height:box.height,natural:img.naturalWidth,left:box.left,right:box.right};
     }));
-    assert.equal(separators.length,4);
+    assert.equal(separators.length,6);
     for(const image of separators){
       assert.equal(image.width,image.natural,'Separators must keep their native size');
       assert.equal(image.height,28);
@@ -80,6 +88,7 @@ try{
       return[
         {name:'contacts',above:boxes[1].top-boxes[0].bottom,below:boxes[4].top-boxes[1].bottom},
         {name:'palette',above:boxes[5].top-boxes[4].bottom,below:boxes[6].top-boxes[5].bottom},
+        {name:'platforms',above:boxes[7].top-boxes[6].bottom,below:boxes[9].top-boxes[7].bottom},
       ];
     });
     for(const gap of gaps)assert.ok(Math.abs(gap.above-gap.below)<.05,
@@ -102,7 +111,7 @@ try{
       assert.ok(maximum<=(Number.isInteger(dpr)?0:1),'README image must remain still with reduced motion');
     }
     await page.screenshot({path:path.join(out,`readme-${theme}-${width}${dpr===1?'':'-dpr'+dpr}${motion==='reduce'?'':'-animated'}.png`),fullPage:true});
-    report.checks.push(`README wide scenes, native-size separators, symmetric vertical gaps and correct contact targets / ${theme} / ${width}px / DPR ${dpr} / motion ${motion} / no horizontal overflow${motion==='reduce'?' / stable still frames':''}`);
+    report.checks.push(`README source selection, native-size separators, symmetric vertical gaps and correct link targets / ${theme} / ${width}px / DPR ${dpr} / motion ${motion} / no horizontal overflow${motion==='reduce'?' / stable still frames':''}`);
     await context.close();
   }
   const motionContext=await browser.newContext({viewport:{width:1000,height:900},reducedMotion:'no-preference'});
@@ -127,7 +136,7 @@ try{
   await motionContext.close();
   const reduced=await browser.newContext({reducedMotion:'reduce'}),rp=await reduced.newPage();
   let rasterCases=0;
-  for(const compact of [false,true])for(const theme of ['dark','light'])for(const scene of ['session','fastfetch','toolbox','tree','badges','panels']){
+  for(const compact of [false,true])for(const theme of ['dark','light'])for(const scene of ['session','fastfetch','toolbox','achievements','tree','badges','panels']){
     const prefix=['tree','badges','panels'].includes(scene)?'previews/toolbox':'profile';
     await rp.goto(`${base}/${prefix}/${scene}${compact?'-compact':''}-${theme}.svg`);
     const result=await rp.evaluate(()=>{
@@ -161,7 +170,7 @@ try{
     assert.equal(await rp.evaluate(()=>document.getAnimations().length),0);
     assert.equal(await rp.locator('.welcome-output').evaluate(el=>getComputedStyle(el).opacity),'1');
   }
-  for(const theme of ['dark','light'])for(const name of ['contact-telegram','contact-discord','contact-vk','ansi-palette']){
+  for(const theme of ['dark','light'])for(const name of ['contact-telegram','contact-discord','contact-vk','ansi-palette','contact-kaggle','contact-codeforces']){
     await rp.goto(`${base}/profile/${name}-${theme}.svg`);
     assert.equal(await rp.evaluate(()=>document.getAnimations().length),0);
     const bad=await rp.evaluate(()=>{
@@ -170,7 +179,7 @@ try{
     });
     assert.deepEqual(bad,[],`${name}: separator glyph bounds`);
   }
-  await reduced.close();report.checks.push('All 36 SVGs: zero animations with reduced motion; complete output; scene and separator glyph ink stays in bounds');
+  await reduced.close();report.checks.push('All 44 SVGs: zero animations with reduced motion; complete output; scene and separator glyph ink stays in bounds');
   report.checks.push(`Raster regression: all seven panel bottoms and sides stay visible across ${rasterCases} theme/layout/scale cases`);
   const previewContext=await browser.newContext({viewport:{width:900,height:800},reducedMotion:'reduce'});
   const previewPage=await previewContext.newPage();
@@ -180,6 +189,8 @@ try{
     await previewPage.waitForFunction(()=>[...document.images].every(img=>img.complete&&img.naturalWidth>0));
     assert.ok((await previewPage.locator('img[data-scene=toolbox]').getAttribute('src')).endsWith(`/`+style+'-dark.svg'));
   }
+  await previewPage.locator('#layout').selectOption('compact');
+  assert.equal(await previewPage.locator('img[data-scene=achievements]').getAttribute('src'),'../profile/achievements-compact-dark.svg');
   await previewPage.goto(base+'/previews/toolbox-variants.html?theme=light&layout=compact');
   await previewPage.waitForFunction(()=>[...document.images].every(img=>img.complete&&img.naturalWidth>0));
   const choices=await previewPage.locator('img').evaluateAll(nodes=>nodes.map(img=>img.currentSrc));
