@@ -43,7 +43,7 @@ Edit text, commands, complete stack, learning topics and palettes in `config.tom
 
 `toolbox.style = "panels"` is the selected default. The `tree` and `badges` alternatives remain available in the local preview selector and [comparison page](../previews/toolbox-variants.html). The selector previews without editing configuration. Every variant retains the same full stack. Currently Learning preserves the original five topics and adds the user's Deep learning and Mathematics.
 
-The README uses the 900px, 92-cell composition with 15px text and 23px row pitch. At a viewport width of 660px or less, the achievements window switches to a 540px, 40-cell layout. Its 21px text and separate lines for statuses and titles keep the entries legible after scaling. The local viewer defaults to desktop. Its compact and auto modes also offer 540px, 54-cell versions of the first three windows. The generator checks cell bounds before writing output.
+All four README windows use the 900px, 92-cell composition with 15px text and 23px row pitch. This keeps the lettering the same size across windows as GitHub scales them to the column width. The local viewer offers 540px compact layouts alongside its default desktop mode. The generator checks cell bounds before writing output.
 
 Badge labels, account names, HTTPS destinations and accent tokens live under `[contacts.*]`. The SVGs show service names, with usernames in accessible descriptions and link titles. `assets/contacts/` contains the Simple Icons marks, their immutable source URLs, CC0 text and SHA-256 checksums. The badges use the proportions of [Nyankomintsu's UQ badge](https://github.com/Nyankomintsu/Nyankomintsu/blob/main/assets/badge-uq-light.svg). Each badge is 28px high with 7px corners, a colored leading segment and 13px bold outlines. Edit `themes.*.banner` to update the lettering and the palette separator together.
 
@@ -88,7 +88,7 @@ Required metadata/language failures stop refresh. Optional unavailable metrics s
 
 ## Motion and QA
 
-The opening command types once, then the output and the next prompt appear. The resting cursor blinks every 1.25 seconds. `prefers-reduced-motion: reduce` disables every animation, and `--static` emits complete static images. The generator writes four dedicated still home variants across two themes and two widths. The README uses the two wide variants, and the local viewer can use either width. The generator writes 32 profile SVGs, 12 toolbox comparison SVGs and seven other files. The README references 24 of those SVGs. Stats, achievements and separators are static.
+The opening command types once, then the output and the next prompt appear. The resting cursor blinks every 1.25 seconds. `prefers-reduced-motion: reduce` disables every animation, and `--static` emits complete static images. The generator writes four dedicated still home variants across two themes and two widths. The README uses the two wide variants, and the local viewer can use either width. The generator writes 32 profile SVGs, 12 toolbox comparison SVGs and seven other files. The README references 22 of those SVGs. Stats, achievements and separators are static.
 
 Optional rendering tools:
 
@@ -100,7 +100,7 @@ node scripts/render.mjs
 node scripts/browser-qa.mjs
 ```
 
-Use `PROFILE_BROWSER` to select an installed Chromium or Edge executable. Browser QA uses a temporary loopback server and checks image selection, native 28px separators, link targets and overflow at 900px/DPR 1, 600px/DPR 1.5 and 375px/DPR 1, in both themes and motion modes. Still-image comparisons require identical pixels at integer DPR and allow one unit of per-channel rounding at fractional DPR. Raster checks cover all seven toolbox frames across 20 theme, layout and scale combinations. Both commands write local output under the ignored `previews/qa/` directory.
+Use `PROFILE_BROWSER` to select an installed Chromium or Edge executable. Browser QA uses a temporary loopback server and checks uniform window scaling, native 28px separators, link targets and overflow at 900px, 600px, 493px and 375px in both themes and motion modes. Still-image comparisons require identical pixels at integer DPR and allow one unit of per-channel rounding at fractional DPR. Raster checks cover all seven toolbox frames across 20 theme, layout and scale combinations. Both commands write local output under the ignored `previews/qa/` directory.
 
 ## Automation and GitHub limits
 

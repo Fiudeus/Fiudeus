@@ -53,8 +53,7 @@ def achievement_alt(config):
 
 
 def picture(name, alt):
-    # Preserve the original wide layouts. Achievements has a dedicated
-    # narrow layout that gives each status and title its own line.
+    # Use wide SVGs in GitHub so every window scales by the same factor.
     # Choose a genuinely still image in the embedding document. Some browsers
     # apply media emulation to HTML but not to CSS inside external SVG images.
     sources = ''
@@ -62,11 +61,6 @@ def picture(name, alt):
         sources = (
             f'  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="profile/{name}-still-dark.svg">\n'
             f'  <source media="(prefers-reduced-motion: reduce)" srcset="profile/{name}-still-light.svg">\n'
-        )
-    if name == 'achievements':
-        sources = (
-            f'  <source media="(max-width: 660px) and (prefers-color-scheme: dark)" srcset="profile/{name}-compact-dark.svg">\n'
-            f'  <source media="(max-width: 660px)" srcset="profile/{name}-compact-light.svg">\n'
         )
     return (
         '<p align="center">\n<picture>\n'
@@ -158,8 +152,7 @@ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.documentElement.dataset.theme=dark?'dark':'light';const main=document.querySelector('main');main.className=compact?'compact':'';
 const mode=dark?'dark':'light';
 main.replaceChildren(...scenes.flatMap(name=>{const img=document.createElement('img');
-const narrow=compact||(name==='achievements'&&layout.value==='auto'&&innerWidth<=660);
-img.src=name==='toolbox'&&toolbox.value!=='saved'?'toolbox/'+toolbox.value+(narrow?'-compact':'')+'-'+mode+'.svg':'../profile/'+name+(narrow?'-compact':'')+(name==='session'&&still?'-still':'')+'-'+mode+'.svg';img.alt=name;img.dataset.scene=name;
+img.src=name==='toolbox'&&toolbox.value!=='saved'?'toolbox/'+toolbox.value+(compact?'-compact':'')+'-'+mode+'.svg':'../profile/'+name+(compact?'-compact':'')+(name==='session'&&still?'-still':'')+'-'+mode+'.svg';img.alt=name;img.dataset.scene=name;
 if(name==='session')return[img,badgeRow(mode,contacts)];
 if(name==='fastfetch')return[img,paletteRow(mode)];
 if(name==='toolbox'&&platforms.length)return[img,badgeRow(mode,platforms)];

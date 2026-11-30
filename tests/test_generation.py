@@ -221,8 +221,6 @@ class GenerationTests(unittest.TestCase):
                 'profile/achievements-light.svg',
             ])
             self.assertEqual(readme.achievement_sources, [
-                ('(max-width: 660px) and (prefers-color-scheme: dark)', 'profile/achievements-compact-dark.svg'),
-                ('(max-width: 660px)', 'profile/achievements-compact-light.svg'),
                 ('(prefers-color-scheme: dark)', 'profile/achievements-dark.svg'),
             ])
             for service in ('telegram', 'discord', 'vk', 'kaggle', 'codeforces'):

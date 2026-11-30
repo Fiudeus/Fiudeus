@@ -37,8 +37,6 @@
 
 <p align="center">
 <picture>
-  <source media="(max-width: 660px) and (prefers-color-scheme: dark)" srcset="profile/achievements-compact-dark.svg">
-  <source media="(max-width: 660px)" srcset="profile/achievements-compact-light.svg">
   <source media="(prefers-color-scheme: dark)" srcset="profile/achievements-dark.svg">
   <img src="profile/achievements-light.svg" alt="Achievements. AI Challenge 2026 (AIIJC), 1st place, The Sigmoid Tangents / University students, MWS AI &amp; VisionLabs / AI-generated image edit detection. Leaders of Digital Transformation 2026, Finalist, VK Tech / Digital Presentation Designer. Technological Sports Cup 2025, Junior finalist, Algorithmic programming. Samsung Innovation Campus, With distinction, Big Data track. Research, 2 articles, Indexed in RINC / eLIBRARY.RU." width="900">
 </picture>

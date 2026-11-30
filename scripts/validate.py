@@ -69,7 +69,6 @@ def validate(root=ROOT):
     compact.update(f'session-compact-still-{theme}.svg' for theme in ('dark','light'))
     if {p.name for p in paths}!=expected | compact:
         raise ValueError('Missing or unexpected profile SVGs')
-    expected.update(path for path in compact if path.startswith('achievements-'))
     expected_resources={f'profile/{path}' for path in expected}
     if set(resources.paths)!=expected_resources or len(resources.paths)!=len(expected_resources):
         raise ValueError('README does not reference the complete scene and separator variants')

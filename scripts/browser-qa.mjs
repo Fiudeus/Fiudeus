@@ -53,7 +53,7 @@ try{
   browser=await chromium.launch({headless:true,...(process.env.PROFILE_BROWSER?{executablePath:process.env.PROFILE_BROWSER}:{})});
   report.browser=browser.version();
   const readme=await fs.readFile(path.join(root,'README.md'),'utf8');
-  for(const motion of ['reduce','no-preference'])for(const theme of ['dark','light'])for(const {width,dpr} of [{width:900,dpr:1},{width:600,dpr:1.5},{width:375,dpr:1}]){
+  for(const motion of ['reduce','no-preference'])for(const theme of ['dark','light'])for(const {width,dpr} of [{width:900,dpr:1},{width:600,dpr:1.5},{width:493,dpr:1},{width:375,dpr:1}]){
     const context=await browser.newContext({viewport:{width,height:800},colorScheme:theme,reducedMotion:motion,deviceScaleFactor:dpr});
     const page=await context.newPage();
     // GitHub uses inline, baseline-aligned images and paragraphs with only a
@@ -61,16 +61,18 @@ try{
     await page.setContent(`<!doctype html><base href="${base}/"><style>body{margin:0;padding:16px;font:16px/1.5 system-ui;background:${theme==='dark'?'#0d1117':'white'}}main{max-width:840px;margin:auto}img{max-width:100%;height:auto;vertical-align:baseline}p{margin:0 0 16px}p[align=center]{text-align:center}</style><main>${readme}</main>`);
     await page.waitForFunction(()=>[...document.images].every(img=>img.complete&&img.naturalWidth>0));
     const sources=await page.locator('img').evaluateAll(nodes=>nodes.map(img=>img.currentSrc));
-    const compactAchievements=width<=660;
     const images=[
       motion==='reduce'?'session-still':'session',
       'contact-telegram','contact-discord','contact-vk','fastfetch','ansi-palette',
-      'toolbox','contact-kaggle','contact-codeforces',
-      compactAchievements?'achievements-compact':'achievements',
+      'toolbox','contact-kaggle','contact-codeforces','achievements',
     ];
     assert.deepEqual(sources,images.map(name=>`${base}/profile/${name}-${theme}.svg`));
-    assert.deepEqual(await page.locator('img[width="900"]').evaluateAll(nodes=>nodes.map(img=>img.naturalWidth)),
-      [900,900,900,compactAchievements?540:900],'Only achievements uses a compact image in the README');
+    const windows=await page.locator('img[width="900"]').evaluateAll(nodes=>nodes.map(img=>({
+      intrinsic: img.naturalWidth, displayed: img.getBoundingClientRect().width,
+    })));
+    assert.deepEqual(windows.map(window=>window.intrinsic),[900,900,900,900]);
+    assert.ok(windows.every(window=>window.displayed===windows[0].displayed),
+      'Every README window must scale by the same factor');
     assert.deepEqual(await page.locator('main a').evaluateAll(nodes=>nodes.map(node=>node.href)),[
       'https://t.me/fiudeus','https://discord.com/users/735903901622206575','https://vk.ru/businessqoose',
       'https://www.kaggle.com/fiudeus','https://codeforces.com/profile/F1udeus']);
