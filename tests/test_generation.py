@@ -28,7 +28,7 @@ class GenerationTests(unittest.TestCase):
     def test_all_palettes_and_widths_produce_self_contained_xml(self):
         self.assertIsNotNone(build_scenes, 'Scene builders must exist')
         for compact in (False, True):
-            for theme in ('dark', 'light'):
+            for theme in self.config['themes']:
                 with self.subTest(compact=compact, theme=theme):
                     scenes = build_scenes(self.config, self.stats, compact, theme)
                     self.assertEqual(set(scenes), {'session','fastfetch','toolbox','achievements'})
@@ -143,7 +143,7 @@ class GenerationTests(unittest.TestCase):
             out=Path(directory)
             with contextlib.redirect_stdout(io.StringIO()):
                 generate(self.config,self.stats,out)
-            self.assertEqual(len(list((out/'previews/toolbox').glob('*.svg'))),12)
+            self.assertEqual(len(list((out/'previews/toolbox').glob('*.svg'))),24)
             self.assertTrue((out/'previews/toolbox-variants.html').is_file())
             from scripts.validate import validate
             with contextlib.redirect_stdout(io.StringIO()):
@@ -184,7 +184,7 @@ class GenerationTests(unittest.TestCase):
         class Readme(HTMLParser):
             def __init__(self):
                 super().__init__()
-                self.links, self.images, self.achievement_sources = [], [], []
+                self.links, self.images, self.sources = [], [], []
 
             def handle_starttag(self, tag, attrs):
                 attrs = dict(attrs)
@@ -192,13 +192,13 @@ class GenerationTests(unittest.TestCase):
                     self.links.append(attrs['href'])
                 if tag == 'img':
                     self.images.append(attrs['src'])
-                if tag == 'source' and 'achievements-' in attrs['srcset']:
-                    self.achievement_sources.append((attrs['media'], attrs['srcset']))
+                if tag == 'source':
+                    self.sources.append((attrs['media'], attrs['srcset']))
 
         with tempfile.TemporaryDirectory() as directory:
             out = Path(directory)
             with contextlib.redirect_stdout(io.StringIO()):
-                generate(self.config, self.stats, out)
+                generate(self.config, self.stats, out, release={'date':'2026-12-10', 'theme':'classic-dark'})
             readme = Readme()
             readme.feed((out/'README.md').read_text(encoding='utf-8'))
             self.assertEqual(readme.links, [
@@ -209,22 +209,22 @@ class GenerationTests(unittest.TestCase):
                 'https://codeforces.com/profile/F1udeus',
             ])
             self.assertEqual(readme.images, [
-                'profile/session-light.svg',
-                'profile/contact-telegram-light.svg',
-                'profile/contact-discord-light.svg',
-                'profile/contact-vk-light.svg',
-                'profile/fastfetch-light.svg',
-                'profile/ansi-palette-light.svg',
-                'profile/toolbox-light.svg',
-                'profile/contact-kaggle-light.svg',
-                'profile/contact-codeforces-light.svg',
-                'profile/achievements-light.svg',
+                'profile/session-classic-dark.svg',
+                'profile/contact-telegram-classic-dark.svg',
+                'profile/contact-discord-classic-dark.svg',
+                'profile/contact-vk-classic-dark.svg',
+                'profile/fastfetch-classic-dark.svg',
+                'profile/ansi-palette-classic-dark.svg',
+                'profile/toolbox-classic-dark.svg',
+                'profile/contact-kaggle-classic-dark.svg',
+                'profile/contact-codeforces-classic-dark.svg',
+                'profile/achievements-classic-dark.svg',
             ])
-            self.assertEqual(readme.achievement_sources, [
-                ('(prefers-color-scheme: dark)', 'profile/achievements-dark.svg'),
+            self.assertEqual(readme.sources, [
+                ('(prefers-reduced-motion: reduce)', 'profile/session-still-classic-dark.svg'),
             ])
             for service in ('telegram', 'discord', 'vk', 'kaggle', 'codeforces'):
-                for theme in ('dark', 'light'):
+                for theme in self.config['themes']:
                     svg = ET.parse(out/'profile'/f'contact-{service}-{theme}.svg').getroot()
                     self.assertNotIn('735903901622206575', ET.tostring(svg, encoding='unicode'))
 

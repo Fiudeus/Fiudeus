@@ -8,8 +8,14 @@ import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PROFILE_NODE_MODULES?path.join(process.env.PROFILE_NODE_MODULES,'playwright'):'playwright');
 const sharp=require(process.env.PROFILE_NODE_MODULES?path.join(process.env.PROFILE_NODE_MODULES,'sharp'):'sharp');
-const root=process.cwd(),out=path.join(root,'previews/qa');
+const root=path.resolve(process.env.PROFILE_QA_ROOT || '.');
+const out=path.resolve(process.env.PROFILE_QA_OUT || path.join(root,'previews/qa'));
 await fs.mkdir(out,{recursive:true});
+// The local viewer embeds release metadata directly so file:// previews also work.
+const viewer = await fs.readFile(path.join(root, 'previews/index.html'), 'utf8');
+const {order: themes, release, epoch} = JSON.parse(
+  viewer.match(/<script id="profile-settings" type="application\/json">([^<]+)<\/script>/)[1]
+);
 const mime={'.svg':'image/svg+xml','.html':'text/html','.png':'image/png','.md':'text/plain'};
 const server=http.createServer(async(req,res)=>{
   try{
@@ -66,7 +72,7 @@ try{
       'contact-telegram','contact-discord','contact-vk','fastfetch','ansi-palette',
       'toolbox','contact-kaggle','contact-codeforces','achievements',
     ];
-    assert.deepEqual(sources,images.map(name=>`${base}/profile/${name}-${theme}.svg`));
+    assert.deepEqual(sources,images.map(name=>`${base}/profile/${name}-${release.theme}.svg`));
     const windows=await page.locator('img[width="900"]').evaluateAll(nodes=>nodes.map(img=>({
       intrinsic: img.naturalWidth, displayed: img.getBoundingClientRect().width,
     })));
@@ -118,7 +124,7 @@ try{
   }
   const motionContext=await browser.newContext({viewport:{width:1000,height:900},reducedMotion:'no-preference'});
   const page=await motionContext.newPage();
-  await page.goto(base+'/profile/session-dark.svg');
+  await page.goto(base+'/profile/session-'+release.theme+'.svg');
   await page.evaluate(()=>{window.qaAnimations=document.getAnimations();for(const a of window.qaAnimations)a.pause();});
   const widths=[];
   for(const ms of [0,900,2500]){
@@ -129,16 +135,16 @@ try{
   assert.equal(widths[0],0);assert.ok(widths[1]>0&&widths[1]<widths[2]);
   assert.equal(await page.locator('.welcome-output').evaluate(el=>getComputedStyle(el).opacity),'1');
   report.checks.push('Command reveal has distinct 0 / 900 / 2500ms frames; complete final output');
-  for(const compact of [false,true])for(const theme of ['dark','light']){
+  for(const compact of [false,true])for(const theme of themes){
     await page.goto(`${base}/profile/session${compact?'-compact':''}-still-${theme}.svg`);
     assert.equal(await page.evaluate(()=>document.getAnimations().length),0,'Still assets must be still even without a media preference');
     assert.equal(await page.locator('.welcome-output').evaluate(el=>getComputedStyle(el).opacity),'1');
   }
-  report.checks.push('All four still home variants show complete output without any animation, even with no reduced-motion preference');
+  report.checks.push('All still home variants show complete output without any animation, even with no reduced-motion preference');
   await motionContext.close();
   const reduced=await browser.newContext({reducedMotion:'reduce'}),rp=await reduced.newPage();
   let rasterCases=0;
-  for(const compact of [false,true])for(const theme of ['dark','light'])for(const scene of ['session','fastfetch','toolbox','achievements','tree','badges','panels']){
+  for(const compact of [false,true])for(const theme of themes)for(const scene of ['session','fastfetch','toolbox','achievements','tree','badges','panels']){
     const prefix=['tree','badges','panels'].includes(scene)?'previews/toolbox':'profile';
     await rp.goto(`${base}/${prefix}/${scene}${compact?'-compact':''}-${theme}.svg`);
     const result=await rp.evaluate(()=>{
@@ -167,12 +173,12 @@ try{
       }
     }
   }
-  for(const compact of [false,true])for(const theme of ['dark','light']){
+  for(const compact of [false,true])for(const theme of themes){
     await rp.goto(`${base}/profile/session${compact?'-compact':''}-still-${theme}.svg`);
     assert.equal(await rp.evaluate(()=>document.getAnimations().length),0);
     assert.equal(await rp.locator('.welcome-output').evaluate(el=>getComputedStyle(el).opacity),'1');
   }
-  for(const theme of ['dark','light'])for(const name of ['contact-telegram','contact-discord','contact-vk','ansi-palette','contact-kaggle','contact-codeforces']){
+  for(const theme of themes)for(const name of ['contact-telegram','contact-discord','contact-vk','ansi-palette','contact-kaggle','contact-codeforces']){
     await rp.goto(`${base}/profile/${name}-${theme}.svg`);
     assert.equal(await rp.evaluate(()=>document.getAnimations().length),0);
     const bad=await rp.evaluate(()=>{
@@ -181,22 +187,38 @@ try{
     });
     assert.deepEqual(bad,[],`${name}: separator glyph bounds`);
   }
-  await reduced.close();report.checks.push('All 44 SVGs: zero animations with reduced motion; complete output; scene and separator glyph ink stays in bounds');
+  await reduced.close();report.checks.push('All generated SVGs: zero animations with reduced motion; complete output; scene and separator glyph ink stays in bounds');
   report.checks.push(`Raster regression: all seven panel bottoms and sides stay visible across ${rasterCases} theme/layout/scale cases`);
   const previewContext=await browser.newContext({viewport:{width:900,height:800},reducedMotion:'reduce'});
   const previewPage=await previewContext.newPage();
   await previewPage.goto(base+'/previews/index.html');
+  await previewPage.locator('#theme').selectOption(themes[0]);
   for(const style of ['tree','badges','panels']){
     await previewPage.locator('#toolbox').selectOption(style);
     await previewPage.waitForFunction(()=>[...document.images].every(img=>img.complete&&img.naturalWidth>0));
-    assert.ok((await previewPage.locator('img[data-scene=toolbox]').getAttribute('src')).endsWith(`/`+style+'-dark.svg'));
+    assert.ok((await previewPage.locator('img[data-scene=toolbox]').getAttribute('src')).endsWith(`/`+style+'-'+themes[0]+'.svg'));
   }
   await previewPage.locator('#layout').selectOption('compact');
-  assert.equal(await previewPage.locator('img[data-scene=achievements]').getAttribute('src'),'../profile/achievements-compact-dark.svg');
-  await previewPage.goto(base+'/previews/toolbox-variants.html?theme=light&layout=compact');
+  assert.equal(await previewPage.locator('img[data-scene=achievements]').getAttribute('src'),'../profile/achievements-compact-'+themes[0]+'.svg');
+  await previewPage.locator('#theme').selectOption('all');
+  assert.equal(await previewPage.locator('article').count(), themes.length);
+  for(const id of themes){
+    await previewPage.locator('#theme').selectOption(id);
+    for(const mode of ['animated','still']){
+      await previewPage.locator('#motion').selectOption(mode);
+      const file = 'session-compact'+(mode==='still'?'-still':'')+'-'+id+'.svg';
+      assert.equal(await previewPage.locator('[data-scene=session]').getAttribute('src'),'../profile/'+file);
+    }
+  }
+  for(const [index,id] of themes.entries()){
+    const day = new Date(Date.parse(epoch)+86400000*index).toISOString().slice(0,10);
+    await previewPage.goto(base+'/previews/index.html?date='+day);
+    assert.equal(await previewPage.locator('h2').textContent(),id);
+  }
+  await previewPage.goto(base+'/previews/toolbox-variants.html?theme=classic-light&layout=compact');
   await previewPage.waitForFunction(()=>[...document.images].every(img=>img.complete&&img.naturalWidth>0));
   const choices=await previewPage.locator('img').evaluateAll(nodes=>nodes.map(img=>img.currentSrc));
-  assert.equal(choices.length,3);assert.ok(choices.every(src=>src.endsWith('-compact-light.svg')));
+  assert.equal(choices.length,3);assert.ok(choices.every(src=>src.endsWith('-compact-classic-light.svg')));
   await previewContext.close();report.checks.push('Live preview switches all toolbox styles; comparison page loads all three compact/light choices');
   report.status='passed';
   await fs.writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2)+'\n');

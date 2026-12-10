@@ -21,7 +21,7 @@ python -m venv .venv
 
 Open [the preview](http://127.0.0.1:8000/previews/index.html), or open `previews/index.html` directly. Ctrl+C stops the local server. On Linux/macOS use `python3 -m venv .venv` and `.venv/bin/python`.
 
-Default generation is offline and deterministic from `data/github.json`. Explicit refresh:
+Default generation reads the frozen pair `data/github.json` (public statistics) and `data/release.json` (Moscow date and selected theme). The wall clock is used only for an explicit refresh. Explicit refresh:
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.generate --refresh
@@ -37,9 +37,37 @@ Other useful modes:
 .\.venv\Scripts\python.exe -m scripts.generate --config config.toml --snapshot data/github.json --out .local/another-preview
 ```
 
+## Themes and calendar rotation
+
+The cycle starts on **2026-12-10** in **Europe/Moscow**. In order, the four days display
+`classic-dark`, `classic-light`, `aperture-dark`, and `aperture-light`. The next day
+starts again at Classic Dark. The generator indexes `rotation.order` by the calendar
+day difference from `rotation.epoch` modulo its length. Reruns, skipped runs, and
+dates before the epoch all use this same calculation.
+
+```powershell
+python -m scripts.generate --date 2026-12-13 --out .local/dated
+python -m scripts.generate --theme aperture-dark --out .local/forced
+python -m scripts.generate --snapshot .local/dated/data/github.json --release .local/dated/data/release.json --out .local/replay
+```
+
+Open the output directory's `previews/index.html`. Choose a theme, **Compare all themes**,
+or a Moscow calendar date. Layout, motion and toolbox style can be selected independently.
+The comparison page displays all three toolbox styles. Both pages work from disk. For example,
+`index.html?theme=all&layout=compact&motion=still` and `index.html?date=2026-12-12`.
+The four desktop windows use 900px SVGs in the README. Compact variants are for preview.
+A forced release carries `preview: true` and fails the publication check. Date, theme and
+static CLI previews default to `.local/preview`. Their flags cannot be combined with refresh.
+
+Every palette has the same schema in `config.toml`, including eight banner stops,
+an accessible banner description and a reference to the shared window appearance.
+To add a theme, define its palette, assign its appearance and add its ID to the rotation.
+Preview options, SVG variants and publishable paths derive from the trusted configuration.
+A planned change to the calendar also requires updating the checked-in release to match.
+
 ## Content and visual choices
 
-Edit text, commands, complete stack, learning topics and palettes in `config.toml`. Window captions are under `[windows]`; `terminal.banner_spacing` controls desktop FIGlet spacing. `profile.banner_font` selects an existing pyfiglet font. The lavender/pink/red banner ramp assigns a solid ANSI foreground to each character. `profile.activity_label` names the actual public-event timestamp at the top of the opening terminal; it is not a login/presence indicator.
+Edit text, commands, complete stack, learning topics and palettes in `config.toml`. Window captions are under `[windows]`; `terminal.banner_spacing` controls desktop FIGlet spacing. `profile.banner_font` selects an existing pyfiglet font. The eight-color banner ramp assigns a solid ANSI foreground to each character. `profile.activity_label` names the actual public-event timestamp at the top of the opening terminal; it is not a login/presence indicator.
 
 `toolbox.style = "panels"` is the selected default. The `tree` and `badges` alternatives remain available in the local preview selector and [comparison page](../previews/toolbox-variants.html). The selector previews without editing configuration. Every variant retains the same full stack. Currently Learning preserves the original five topics and adds the user's Deep learning and Mathematics.
 
@@ -61,6 +89,9 @@ Edit achievements in order under `[[achievements]]`. Each entry has a `title` an
 | `scripts/toolbox.py` | Tree, console badges and Unicode outline panels using the same complete inventory |
 | `scripts/art.py` | Existing FIGlet lettering through pyfiglet |
 | `scripts/motion.py` | One-shot typing, output reveal and cursors |
+| `scripts/themes.py` | Theme schema, calendar rotation and release validation |
+| `scripts/artifacts.py` | Exact publication paths derived from the source checkout |
+| `scripts/preview.html` | Standalone viewer template for both generated pages |
 | `scripts/scenes.py` | Shared window framing and four compositions |
 | `scripts/github_stats.py` | Verified TLS, bounded public acquisition, pagination, scoped metrics and atomic snapshots |
 | `scripts/validate.py` | XML, references, cell bounds, image budgets and README/comparison resource checks |
@@ -88,26 +119,26 @@ Required metadata/language failures stop refresh. Optional unavailable metrics s
 
 ## Motion and QA
 
-The opening command types once, then the output and the next prompt appear. The resting cursor blinks every 1.25 seconds. `prefers-reduced-motion: reduce` disables every animation, and `--static` emits complete static images. The generator writes four dedicated still home variants across two themes and two widths. The README uses the two wide variants, and the local viewer can use either width. The generator writes 32 profile SVGs, 12 toolbox comparison SVGs and seven other files. The README references 22 of those SVGs. Stats, achievements and separators are static.
+The opening command types once, then the output and the next prompt appear. The resting cursor blinks every 1.25 seconds. `prefers-reduced-motion: reduce` disables every animation, and `--static` emits complete static images. The generator writes eight dedicated still home variants across four themes and two widths. README selects the wide still image for the published theme when reduced motion is enabled. The generator writes 64 profile SVGs and 24 toolbox alternatives. README references 11 images across its regular and reduced-motion states. Stats, achievements and separators are static.
 
 Optional rendering tools:
 
 ```powershell
-npm install --no-save --prefix .local/node sharp playwright
-$env:PROFILE_NODE_MODULES = "$PWD/.local/node/node_modules"
-npx --prefix .local/node playwright install chromium
+npm ci --prefix scripts/qa
+$env:PROFILE_NODE_MODULES = "$PWD/scripts/qa/node_modules"
+& "$env:PROFILE_NODE_MODULES/.bin/playwright.cmd" install chromium
 node scripts/render.mjs
 node scripts/browser-qa.mjs
 ```
 
-Use `PROFILE_BROWSER` to select an installed Chromium or Edge executable. Browser QA uses a temporary loopback server and checks uniform window scaling, native 28px separators, link targets and overflow at 900px, 600px, 493px and 375px in both themes and motion modes. Still-image comparisons require identical pixels at integer DPR and allow one unit of per-channel rounding at fractional DPR. Raster checks cover all seven toolbox frames across 20 theme, layout and scale combinations. Both commands write local output under the ignored `previews/qa/` directory.
+Use `PROFILE_BROWSER` to select an installed Chromium or Edge executable. Browser QA uses a temporary loopback server and checks uniform window scaling, native 28px separators, link targets and overflow at 900px, 600px, 493px and 375px in both themes and motion modes. Still-image comparisons require identical pixels at integer DPR and allow one unit of per-channel rounding at fractional DPR. Raster checks cover all seven toolbox frames across 40 theme, layout and scale combinations. Both commands write local output under the ignored `previews/qa/` directory.
 
 ## Automation and GitHub limits
 
-The workflow tests and compares deterministic offline output on pushes/PRs. Schedule (03:17 UTC) and manual dispatch refresh into temporary artifacts. Hosted schedules use the default branch and may be delayed.
+The workflow tests and compares deterministic offline output on pushes/PRs. Schedule (03:17 UTC / 06:17 Moscow time) and manual dispatch refresh into temporary artifacts. Hosted schedules use the default branch and may be delayed.
 
-After a successful scheduled or manual build, the publishing job can update 52 allowlisted generated files on the default branch of `Fiudeus/Fiudeus` using the built-in `GITHUB_TOKEN`. The job checks the source commit and uses a fast-forward push. Pull requests and ordinary pushes validate and build artifacts.
+The build validates the exact artifact, replays its saved snapshot and release offline, and runs browser and raster QA before upload. After a successful scheduled or manual build, the publishing job can update 97 allowlisted files on the default branch of `Fiudeus/Fiudeus` using the built-in `GITHUB_TOKEN`. The job checks the source commit and uses a fast-forward push. Pull requests and ordinary pushes validate and build artifacts.
 
-README SVGs are images: prompts and window buttons are not interactive. GitHub cannot execute the generator or local preview JS. Theme selection uses picture/prefers-color-scheme; browser preference can differ from a manually selected GitHub theme. Image caches and scheduled-run delays may delay visible updates. Public activity is a dated snapshot, never a live presence indicator. Native pins and the native contribution graph remain separate GitHub UI.
+README SVGs are images: prompts and window buttons are not interactive. GitHub cannot execute the generator or local preview JS. The generated README links one theme for every visitor. The published release stays visible until the next successful refresh, including the hours before the scheduled morning run. Image caches and scheduled-run delays may delay visible updates. Public activity is a dated snapshot, never a live presence indicator. Native pins and the native contribution graph remain separate GitHub UI.
 
 Visual inspiration: [Nyankomintsu](https://github.com/Nyankomintsu). FIGlet lettering via pyfiglet; independent SVG implementation. Font and icon sources/licenses are bundled under `assets/`.

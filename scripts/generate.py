@@ -157,7 +157,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--config',type=Path,default=ROOT/'config.toml')
     parser.add_argument('--snapshot',type=Path,help='Override the configured public data snapshot')
-    parser.add_argument('--out',type=Path,default=ROOT)
+    parser.add_argument('--out',type=Path,help='Output directory (overrides and static previews default to .local/preview)')
     parser.add_argument('--refresh',action='store_true',help='Fetch real public GitHub data before generating')
     parser.add_argument('--static',action='store_true',help='Emit the complete static states without motion')
     parser.add_argument('--release', type=Path, help='Frozen release input (default: data/release.json beside config)')
@@ -168,10 +168,11 @@ def main(argv=None):
         config = tomllib.load(source)
     themes.validate_config(config)
     directory = args.config.resolve().parent
-    out = args.out.resolve()
     override = args.date is not None or args.theme is not None
-    if override and (args.refresh or out in (ROOT, directory)):
-        parser.error('--date and --theme require an isolated --out without --refresh')
+    preview_mode = override or args.static
+    out = (args.out or (ROOT/'.local/preview' if preview_mode else ROOT)).resolve()
+    if preview_mode and (args.refresh or out in (ROOT, directory)):
+        parser.error('Date, theme and static previews require a separate output directory without --refresh')
     snapshot = args.snapshot or directory/config['github']['snapshot']
     state_path = args.release or directory/themes.STATE
     if args.refresh:
