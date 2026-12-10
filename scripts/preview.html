@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiudeus / terminal preview</title>
+<style>
+:root{color-scheme:light dark;font:14px system-ui,sans-serif}
+body{margin:0;padding:16px}header{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0 auto 16px}
+select,input{font:inherit}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+section{min-width:0;padding:12px}section.dark{background:#0d1117;color:white}section.light{background:white;color:#24292f}
+article{max-width:900px;margin:auto;display:grid;gap:16px}main.compact article{max-width:540px}
+h2,h3{font:600 14px system-ui;margin:0}img{display:block;width:100%;height:auto}
+.badges{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.badges img{width:auto;height:28px;max-width:100%}
+</style>
+<header>
+<label>Theme <select id="theme"></select></label>
+<label>Date <input id="day" type="date"></label>
+<label>Layout <select id="layout"><option>desktop</option><option>compact</option><option>auto</option></select></label>
+<label>Motion <select id="motion"><option>system</option><option>animated</option><option>still</option></select></label>
+<label id="style-label">Toolbox <select id="toolbox"><option>saved</option><option>tree</option><option>badges</option><option>panels</option></select></label>
+<a id="other"></a><a href="../README.md">README</a>
+</header><main></main>
+<script id="profile-settings" type="application/json">__SETTINGS__</script>
+<script>
+const settings = JSON.parse(document.getElementById('profile-settings').textContent);
+const {order, epoch, release, appearances, scenes, contacts, platforms, comparison} = settings;
+const query = new URLSearchParams(location.search);
+const control = id => document.getElementById(id);
+const theme = control('theme'), day = control('day'), layout = control('layout');
+const toolbox = control('toolbox'), motion = control('motion'), main = document.querySelector('main');
+for (const id of [...order, 'all', 'date']) {
+  theme.add(new Option(({all:'Compare all themes', date:'By Moscow date'})[id] || id, id));
+}
+function select(input, fallback) {
+  input.value = query.get(input.id) || fallback;
+  if (!input.value) input.value = fallback;
+}
+day.value = query.get('date') || release.date;
+if (!day.value) day.value = release.date;
+select(theme, query.has('date') ? 'date' : release.theme);
+select(layout, comparison ? 'auto' : 'desktop');
+select(toolbox, 'saved');
+select(motion, 'system');
+const preference = matchMedia('(prefers-reduced-motion: reduce)');
+control('other').href = comparison ? 'index.html' : 'toolbox-variants.html';
+control('other').textContent = comparison ? 'Full profile' : 'Compare toolbox styles';
+control('style-label').hidden = comparison;
+motion.parentElement.hidden = comparison;
+function image(src, alt) {
+  const img = document.createElement('img'); img.src = src; img.alt = alt; return img;
+}
+function badgeRow(id, items) {
+  const row = document.createElement('div'); row.className = 'badges';
+  for (const item of items) {
+    const link = document.createElement('a'); link.href = item.url; link.title = item.alt;
+    link.append(image('../profile/contact-' + item.service + '-' + id + '.svg', item.alt));
+    row.append(link);
+  }
+  return row;
+}
+function panel(id, suffix, still) {
+  const section = document.createElement('section'); section.className = appearances[id];
+  const article = document.createElement('article');
+  const title = document.createElement('h2'); title.textContent = id; article.append(title);
+  if (comparison) {
+    for (const style of settings.styles) {
+      const label = document.createElement('h3'); label.textContent = style;
+      article.append(label, image('toolbox/' + style + suffix + '-' + id + '.svg', style));
+    }
+  } else {
+    for (const name of scenes) {
+      const variant = name === 'toolbox' && toolbox.value !== 'saved';
+      const stem = variant ? 'toolbox/' + toolbox.value : '../profile/' + name;
+      const frame = name === 'session' && still ? '-still' : '';
+      const img = image(stem + suffix + frame + '-' + id + '.svg', name);
+      img.dataset.scene = name; article.append(img);
+      if (name === 'session') article.append(badgeRow(id, contacts));
+      if (name === 'fastfetch') {
+        const row = document.createElement('div'); row.className = 'badges';
+        row.append(image('../profile/ansi-palette-' + id + '.svg', 'Banner palette')); article.append(row);
+      }
+      if (name === 'toolbox' && platforms.length) article.append(badgeRow(id, platforms));
+    }
+  }
+  section.append(article); return section;
+}
+function render() {
+  const compact = layout.value === 'compact' || (layout.value === 'auto' && innerWidth <= 600);
+  const still = motion.value === 'still' || (motion.value === 'system' && preference.matches);
+  // UTC arithmetic on ISO calendar labels avoids viewer timezone and DST offsets.
+  const days = (Date.parse(day.value || release.date) - Date.parse(epoch)) / 86400000;
+  const dated = order[((days % order.length) + order.length) % order.length];
+  const ids = theme.value === 'all' ? order : [theme.value === 'date' ? dated : theme.value];
+  main.classList.toggle('compact', compact);
+  main.replaceChildren(...ids.map(id => panel(id, compact ? '-compact' : '', still)));
+}
+day.onchange = () => {theme.value = 'date'; render();};
+for (const input of [theme, layout, motion, toolbox]) input.onchange = render;
+window.addEventListener('resize', render); preference.addEventListener('change', render); render();
+</script></html>

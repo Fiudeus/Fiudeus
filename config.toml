@@ -110,7 +110,22 @@ username = "F1udeus"
 url = "https://codeforces.com/profile/F1udeus"
 accent = "contact_discord"
 
-[themes.dark]
+[rotation]
+timezone = "Europe/Moscow"
+epoch = "2026-12-10"
+order = ["classic-dark", "classic-light", "aperture-dark", "aperture-light"]
+
+[appearance.dark]
+shadow = "#080812"
+shadow_opacity = 0.22
+
+[appearance.light]
+shadow = "#080812"
+shadow_opacity = 0.10
+
+[themes.classic-dark]
+banner_description = "Eight lavender, pink and red ANSI colors used in the FIUDEUS banner."
+appearance = "dark"
 base = "#1e1e2e"
 chrome = "#181825"
 border = "#36364a"
@@ -132,7 +147,9 @@ contact_telegram = "#cba6f7"
 contact_discord = "#b1a9f4"
 contact_vk = "#91b8f3"
 
-[themes.light]
+[themes.classic-light]
+banner_description = "Eight lavender, pink and red ANSI colors used in the FIUDEUS banner."
+appearance = "light"
 base = "#f4f2f8"
 chrome = "#e9e5f0"
 border = "#ccc5dc"
@@ -153,3 +170,51 @@ badge_red = "#f0dfe9"
 contact_telegram = "#7542a6"
 contact_discord = "#6250b5"
 contact_vk = "#3e67ad"
+
+[themes.aperture-dark]
+banner_description = "Eight silver to scarlet ANSI colors used in the FIUDEUS banner."
+appearance = "dark"
+base = "#26282A"
+chrome = "#1E2022"
+border = "#474B4F"
+text = "#E1E3E4"
+muted = "#B7BBBE"
+dim = "#949A9E"
+lavender = "#CCD0D2"
+pale = "#9CB6C4"
+red = "#FF5147"
+soft_red = "#FF7968"
+pink = "#ED6E7F"
+yellow = "#C1C7CA"
+green = "#818C92"
+heat0 = "#4B5155"
+badge_lavender = "#383D40"
+badge_red = "#302E2D"
+contact_telegram = "#FF5147"
+contact_discord = "#C1C7CA"
+contact_vk = "#818C92"
+banner = ["#DDE1E2", "#E7CFCC", "#EEBDB7", "#F4ABA1", "#F9978C", "#FC8376", "#FE6C5F", "#FF5147"]
+
+[themes.aperture-light]
+banner_description = "Eight silver to scarlet ANSI colors used in the FIUDEUS banner."
+appearance = "light"
+base = "#FAFAF9"
+chrome = "#ECEEED"
+border = "#BFC4C3"
+text = "#292C2E"
+muted = "#505659"
+dim = "#656D71"
+lavender = "#4F595E"
+pale = "#416277"
+red = "#C3231E"
+soft_red = "#B64435"
+pink = "#A82A43"
+yellow = "#667279"
+green = "#859095"
+heat0 = "#C4C9CA"
+badge_lavender = "#E1E5E6"
+badge_red = "#EBE9E7"
+contact_telegram = "#C3231E"
+contact_discord = "#667279"
+contact_vk = "#778289"
+banner = ["#41494D", "#564949", "#6A4745", "#7C453F", "#8E413A", "#A03B33", "#B1322A", "#C3231E"]

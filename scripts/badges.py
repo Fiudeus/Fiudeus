@@ -70,7 +70,7 @@ def ansi_palette(config, theme):
     if len(ramp) != 8 or any(not re.fullmatch(r'#[0-9a-fA-F]{6}', color) for color in ramp):
         raise ValueError(f'{theme} banner palette must contain exactly eight six-digit hex colors')
     canvas = Canvas(250, 28, 'Fiudeus terminal palette',
-                    'Eight lavender, pink and red ANSI colors used in the FIUDEUS banner.',
+                    colors['banner_description'],
                     colors, static=True)
     grid = Grid(canvas, 31, 1, 4.1, 6, size=13, line_height=16)
     grid.line(0, *(Span('███' + (' ' if index < 7 else ''), color)

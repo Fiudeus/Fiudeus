@@ -26,9 +26,10 @@ def frame(config, theme, compact, name, rows, static=False, *, metrics=None):
     height = content_top + rows*pitch + 24
     c = Canvas(width, height, f'Fiudeus / {name}', f'{name}: a terminal scene from Fiudeus’s profile.',
                palette, static=static or not options['motion'])
+    appearance = config['appearance'][palette['appearance']]
     c.define('window-shadow', '<filter id="window-shadow" x="-3%" y="-5%" width="106%" height="115%">'
-             f'<feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#080812" '
-             f'flood-opacity="{.22 if theme=="dark" else .10}"/></filter>')
+             f'<feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="{appearance["shadow"]}" '
+             f'flood-opacity="{appearance["shadow_opacity"]}"/></filter>')
     c.add(f'<rect x="{margin}" y="{margin}" width="{width-2*margin}" height="{height-2*margin}" '
           f'rx="12" fill="{palette["base"]}" filter="url(#window-shadow)"/>')
     bottom = margin+title_height
@@ -302,7 +303,8 @@ def achievements(config, theme, compact):
     return canvas
 
 
-def build_scenes(config, stats, compact=False, theme='dark', static=False):
+def build_scenes(config, stats, compact=False, theme=None, static=False):
+    theme = theme or config['rotation']['order'][0]
     scenes = {name:builder(config,stats,theme,compact,static) for name,builder in (
         ('session',session),('fastfetch',fastfetch),('toolbox',toolbox))}
     if config.get('achievements'):

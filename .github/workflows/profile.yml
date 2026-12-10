@@ -54,18 +54,12 @@ jobs:
         run: python -m scripts.validate
 
       - name: Prepare isolated build
-        env:
-          PROFILE_BUILD_DIR: ${{ runner.temp }}/profile-build
-        run: |
-          mkdir -p "$PROFILE_BUILD_DIR/data"
-          cp data/github.json "$PROFILE_BUILD_DIR/data/github.json"
-          echo "PROFILE_BUILD_DIR=$PROFILE_BUILD_DIR" >> "$GITHUB_ENV"
+        run: echo "PROFILE_BUILD_DIR=$RUNNER_TEMP/profile-build" >> "$GITHUB_ENV"
 
       - name: Generate from checked-in snapshot
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         run: >-
           python -m scripts.generate
-          --snapshot "$PROFILE_BUILD_DIR/data/github.json"
           --out "$PROFILE_BUILD_DIR"
 
       - name: Refresh real public GitHub data
@@ -74,21 +68,40 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >-
           python -m scripts.generate --refresh
-          --snapshot "$PROFILE_BUILD_DIR/data/github.json"
           --out "$PROFILE_BUILD_DIR"
 
       - name: Validate generated profile
-        run: python -m scripts.validate --root "$PROFILE_BUILD_DIR"
+        run: python -m scripts.validate --root "$PROFILE_BUILD_DIR" --artifact
 
-      - name: Check reproducible offline output
+      - name: Replay the release offline
+        run: |
+          replay="$RUNNER_TEMP/profile-replay"
+          python -m scripts.generate --snapshot "$PROFILE_BUILD_DIR/data/github.json" \
+            --release "$PROFILE_BUILD_DIR/data/release.json" --out "$replay"
+          git diff --no-index -- "$PROFILE_BUILD_DIR" "$replay"
+
+      - name: Compare checked-in release to the offline build
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         run: |
-          git diff --no-index -- README.md "$PROFILE_BUILD_DIR/README.md"
-          git diff --no-index -- profile "$PROFILE_BUILD_DIR/profile"
-          git diff --no-index -- previews/index.html "$PROFILE_BUILD_DIR/previews/index.html"
-          git diff --no-index -- previews/text "$PROFILE_BUILD_DIR/previews/text"
-          git diff --no-index -- previews/toolbox "$PROFILE_BUILD_DIR/previews/toolbox"
-          git diff --no-index -- previews/toolbox-variants.html "$PROFILE_BUILD_DIR/previews/toolbox-variants.html"
+          python - <<'PYTHON'
+          import os
+          from pathlib import Path
+          from scripts.artifacts import allowed_paths, source_config
+          build = Path(os.environ['PROFILE_BUILD_DIR'])
+          for name in sorted(allowed_paths(source_config())):
+              if Path(name).read_bytes() != (build / name).read_bytes():
+                  raise SystemExit(f'Stale generated file: {name}')
+          PYTHON
+
+      - name: Check release in Chromium and rasterize all themes
+        env:
+          PROFILE_NODE_MODULES: ${{ github.workspace }}/scripts/qa/node_modules
+          PROFILE_QA_OUT: ${{ runner.temp }}/profile-qa
+        run: |
+          npm ci --prefix scripts/qa --no-audit --no-fund
+          scripts/qa/node_modules/.bin/playwright install --with-deps chromium
+          PROFILE_QA_ROOT="$PROFILE_BUILD_DIR" node scripts/browser-qa.mjs
+          node scripts/render.mjs --root "$PROFILE_BUILD_DIR"
 
       - name: Upload reviewable profile
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -100,6 +113,7 @@ jobs:
             ${{ runner.temp }}/profile-build/profile/
             ${{ runner.temp }}/profile-build/README.md
             ${{ runner.temp }}/profile-build/data/github.json
+            ${{ runner.temp }}/profile-build/data/release.json
             ${{ runner.temp }}/profile-build/previews/index.html
             ${{ runner.temp }}/profile-build/previews/text/
             ${{ runner.temp }}/profile-build/previews/toolbox/*.svg
@@ -160,24 +174,13 @@ jobs:
           import subprocess
 
           artifact = Path(os.environ['PROFILE_ARTIFACT_DIR'])
-          scenes = ('session', 'fastfetch', 'toolbox', 'achievements')
-          badges = ('contact-telegram', 'contact-discord', 'contact-vk', 'ansi-palette',
-                    'contact-kaggle', 'contact-codeforces')
-          allowed = {'README.md', 'data/github.json', 'previews/index.html', 'previews/toolbox-variants.html'}
-          allowed.update(f'previews/text/{scene}.txt' for scene in scenes)
-          allowed.update(f'profile/{scene}{width}-{theme}.svg' for scene in scenes
-                         for width in ('', '-compact') for theme in ('dark', 'light'))
-          allowed.update(f'profile/session{width}-still-{theme}.svg'
-                         for width in ('', '-compact') for theme in ('dark', 'light'))
-          allowed.update(f'profile/{badge}-{theme}.svg' for badge in badges for theme in ('dark', 'light'))
-          allowed.update(f'previews/toolbox/{style}{width}-{theme}.svg' for style in ('tree', 'badges', 'panels')
-                         for width in ('', '-compact') for theme in ('dark', 'light'))
-          entries = list(artifact.rglob('*'))
-          if any(path.is_symlink() for path in entries):
-              raise SystemExit('Artifact contains a symlink; refusing to publish')
-          actual = {path.relative_to(artifact).as_posix() for path in entries if path.is_file()}
-          if actual != allowed:
-              raise SystemExit('Artifact does not match the exact generated-file allowlist')
+          from scripts.artifacts import allowed_paths, check_artifact, source_config
+          from scripts.themes import STATE, load_release
+
+          config = source_config()
+          allowed = allowed_paths(config)
+          check_artifact(artifact, allowed)
+          load_release(config, artifact / STATE)
           for name in sorted(allowed):
               destination = Path(name)
               if any(path.is_symlink() for path in (destination, *destination.parents)):
@@ -208,7 +211,7 @@ jobs:
           test "$remote_sha" = "$EXPECTED_SHA"
           git config --local user.name 'github-actions[bot]'
           git config --local user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git -c core.hooksPath=/dev/null commit -m 'chore(profile): refresh public GitHub data [skip ci]'
+          git -c core.hooksPath=/dev/null commit -m 'chore(profile): publish dated profile release [skip ci]'
           askpass="$RUNNER_TEMP/profile-git-askpass.sh"
           cat > "$askpass" <<'SH'
           #!/usr/bin/env bash
