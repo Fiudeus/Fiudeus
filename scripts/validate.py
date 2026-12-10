@@ -6,6 +6,10 @@ import re
 import base64
 from xml.etree import ElementTree as ET
 
+from .artifacts import allowed_paths, check_artifact, source_config
+from .generate import readme
+from .themes import STATE, load_release
+
 ROOT = Path(__file__).resolve().parents[1]
 SVG = '{http://www.w3.org/2000/svg}'
 
@@ -53,43 +57,38 @@ class Resources(HTMLParser):
             self.paths.append(values.get('src',values.get('srcset','')))
 
 
-def validate(root=ROOT):
-    resources=Resources()
-    resources.feed((root/'README.md').read_text(encoding='utf-8'))
-    scenes=('session','fastfetch','toolbox')
-    badges=('contact-telegram','contact-discord','contact-vk','ansi-palette')
-    if 'profile/achievements-light.svg' in resources.paths:
-        scenes += ('achievements',)
-    badges += tuple(f'contact-{service}' for service in ('kaggle','codeforces')
-                    if f'profile/contact-{service}-light.svg' in resources.paths)
-    paths=sorted((root/'profile').glob('*.svg'))
-    expected={f'{name}-{theme}.svg' for name in (*scenes, 'session-still', *badges)
-              for theme in ('dark','light')}
-    compact={f'{name}-compact-{theme}.svg' for name in scenes for theme in ('dark','light')}
-    compact.update(f'session-compact-still-{theme}.svg' for theme in ('dark','light'))
-    if {p.name for p in paths}!=expected | compact:
-        raise ValueError('Missing or unexpected profile SVGs')
-    expected_resources={f'profile/{path}' for path in expected}
-    if set(resources.paths)!=expected_resources or len(resources.paths)!=len(expected_resources):
-        raise ValueError('README does not reference the complete scene and separator variants')
-    for path in paths:
+def validate(root=ROOT, config=None, *, artifact=False):
+    config = source_config() if config is None else config
+    release = load_release(config, root / STATE, allow_preview=not artifact and root.resolve() != ROOT)
+    expected = allowed_paths(config)
+    if artifact:
+        check_artifact(root, expected)
+    actual_readme = (root/'README.md').read_text(encoding='utf-8')
+    if actual_readme != readme(config, release['theme']):
+        raise ValueError('README does not match the active theme, reduced motion or configured content')
+    resources = Resources()
+    resources.feed(actual_readme)
+    for resource in resources.paths:
+        if resource not in expected or not (root/resource).is_file():
+            raise ValueError(f'Unexpected or missing README resource: {resource}')
+    svgs = sorted(p for directory in ('profile', 'previews/toolbox') for p in (root/directory).glob('*.svg'))
+    if {p.relative_to(root).as_posix() for p in svgs} != {p for p in expected if p.endswith('.svg')}:
+        raise ValueError('Missing or unexpected SVGs')
+    for path in svgs:
         validate_svg(path)
-    choices=sorted((root/'previews/toolbox').glob('*.svg'))
-    expected={f'{style}{width}-{theme}.svg' for style in ('tree','badges','panels') for width in ('','-compact') for theme in ('dark','light')}
-    if {p.name for p in choices}!=expected:
-        raise ValueError('Missing or unexpected toolbox comparison assets')
-    for path in choices:
-        validate_svg(path)
-    if not (root/'previews/toolbox-variants.html').is_file():
-        raise ValueError('Missing toolbox comparison page')
-    print(f'Validated {len(paths)} profile SVGs + {len(choices)} toolbox choices: XML, refs, bounds, motion, size budget; {len(resources.paths)} local README paths.')
+    for name in expected - {'data/github.json'}:
+        if not (root/name).is_file():
+            raise ValueError(f'Missing generated file: {name}')
+    print(f"Validated {len(svgs)} SVGs, {len(resources.paths)} README paths; release {release['date']} / {release['theme']}")
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,default=ROOT)
+    parser.add_argument('--config',type=Path,default=ROOT/'config.toml')
+    parser.add_argument('--artifact',action='store_true',help='Require an exact publishable artifact tree')
     args=parser.parse_args()
-    validate(args.root)
+    validate(args.root, source_config(args.config), artifact=args.artifact)
 
 
 if __name__=='__main__':
