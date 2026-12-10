@@ -1,23 +1,23 @@
 {
   "schema_version": 2,
   "login": "Fiudeus",
-  "fetched_at": "2026-12-09T16:33:50.460116Z",
+  "fetched_at": "2026-12-10T18:02:44.194749Z",
   "source": "github-rest-public",
   "created_at": "2022-04-08T14:28:38Z",
-  "repos": 10,
+  "repos": 11,
   "stars": 1,
-  "followers": 1,
+  "followers": 2,
   "following": 7,
-  "commits": 130,
+  "commits": 136,
   "prs": 23,
   "issues": 31,
-  "contributions": 554,
-  "period_start": "2025-12-10",
-  "period_end": "2026-12-09",
+  "contributions": 561,
+  "period_start": "2025-12-11",
+  "period_end": "2026-12-10",
   "languages": [
     {
       "name": "Python",
-      "bytes": 232846
+      "bytes": 239433
     },
     {
       "name": "Java",
@@ -60,6 +60,15 @@
         {
           "name": "C++",
           "bytes": 581
+        }
+      ]
+    },
+    {
+      "name": "Maxflow",
+      "languages": [
+        {
+          "name": "Python",
+          "bytes": 6587
         }
       ]
     },
@@ -118,11 +127,6 @@
     }
   ],
   "days": [
-    {
-      "date": "2025-12-10",
-      "count": 0,
-      "level": 0
-    },
     {
       "date": "2025-12-11",
       "count": 0,
@@ -1942,9 +1946,14 @@
       "date": "2026-12-09",
       "count": 6,
       "level": 1
+    },
+    {
+      "date": "2026-12-10",
+      "count": 7,
+      "level": 1
     }
   ],
   "calendar_source": "github-graphql-contributions",
-  "last_public_activity": "2026-12-05T18:59:06Z",
+  "last_public_activity": "2026-12-10T15:16:47Z",
   "activity_source": "github-public-events"
 }
