@@ -2,37 +2,37 @@
 
 <p align="center">
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="profile/session-still-classic-dark.svg">
-  <img src="profile/session-classic-dark.svg" alt="FIUDEUS. Hello, I&#x27;m Artem." width="900">
+  <source media="(prefers-reduced-motion: reduce)" srcset="profile/session-still-classic-light.svg">
+  <img src="profile/session-classic-light.svg" alt="FIUDEUS. Hello, I&#x27;m Artem." width="900">
 </picture>
 </p>
 
 <p align="center">
-  <a href="https://t.me/fiudeus" title="Telegram: fiudeus"><img src="profile/contact-telegram-classic-dark.svg" alt="Telegram: fiudeus" width="117" height="28"></a> &nbsp; <a href="https://discord.com/users/735903901622206575" title="Discord: fiudeus"><img src="profile/contact-discord-classic-dark.svg" alt="Discord: fiudeus" width="109" height="28"></a> &nbsp; <a href="https://vk.ru/businessqoose" title="VK: businessqoose"><img src="profile/contact-vk-classic-dark.svg" alt="VK: businessqoose" width="70" height="28"></a>
+  <a href="https://t.me/fiudeus" title="Telegram: fiudeus"><img src="profile/contact-telegram-classic-light.svg" alt="Telegram: fiudeus" width="117" height="28"></a> &nbsp; <a href="https://discord.com/users/735903901622206575" title="Discord: fiudeus"><img src="profile/contact-discord-classic-light.svg" alt="Discord: fiudeus" width="109" height="28"></a> &nbsp; <a href="https://vk.ru/businessqoose" title="VK: businessqoose"><img src="profile/contact-vk-classic-light.svg" alt="VK: businessqoose" width="70" height="28"></a>
 </p>
 
 <p align="center">
 <picture>
-  <img src="profile/fastfetch-classic-dark.svg" alt="Fastfetch: studies, focus, public GitHub statistics and repository languages." width="900">
+  <img src="profile/fastfetch-classic-light.svg" alt="Fastfetch: studies, focus, public GitHub statistics and repository languages." width="900">
 </picture>
 </p>
 
 <p align="center">
-  <img src="profile/ansi-palette-classic-dark.svg" alt="Fiudeus terminal palette: eight banner colors" width="250" height="28">
+  <img src="profile/ansi-palette-classic-light.svg" alt="Fiudeus terminal palette: eight banner colors" width="250" height="28">
 </p>
 
 <p align="center">
 <picture>
-  <img src="profile/toolbox-classic-dark.svg" alt="Python, Java, C++, SQL, Bash; data science, ML, desktop, backend and Linux tools." width="900">
+  <img src="profile/toolbox-classic-light.svg" alt="Python, Java, C++, SQL, Bash; data science, ML, desktop, backend and Linux tools." width="900">
 </picture>
 </p>
 
 <p align="center">
-  <a href="https://www.kaggle.com/fiudeus" title="Kaggle: fiudeus"><img src="profile/contact-kaggle-classic-dark.svg" alt="Kaggle: fiudeus" width="101" height="28"></a> &nbsp; <a href="https://codeforces.com/profile/F1udeus" title="Codeforces: F1udeus"><img src="profile/contact-codeforces-classic-dark.svg" alt="Codeforces: F1udeus" width="132" height="28"></a>
+  <a href="https://www.kaggle.com/fiudeus" title="Kaggle: fiudeus"><img src="profile/contact-kaggle-classic-light.svg" alt="Kaggle: fiudeus" width="101" height="28"></a> &nbsp; <a href="https://codeforces.com/profile/F1udeus" title="Codeforces: F1udeus"><img src="profile/contact-codeforces-classic-light.svg" alt="Codeforces: F1udeus" width="132" height="28"></a>
 </p>
 
 <p align="center">
 <picture>
-  <img src="profile/achievements-classic-dark.svg" alt="Achievements. AI Challenge 2026 (AIIJC), 1st place, The Sigmoid Tangents / University students, MWS AI &amp; VisionLabs / AI-generated image edit detection. Leaders of Digital Transformation 2026, Finalist, VK Tech / Digital Presentation Designer. Technological Sports Cup 2025, Junior finalist, Algorithmic programming. Samsung Innovation Campus, With distinction, Big Data track. Research, 2 articles, Indexed in RINC / eLIBRARY.RU." width="900">
+  <img src="profile/achievements-classic-light.svg" alt="Achievements. AI Challenge 2026 (AIIJC), 1st place, The Sigmoid Tangents / University students, MWS AI &amp; VisionLabs / AI-generated image edit detection. Leaders of Digital Transformation 2026, Finalist, VK Tech / Digital Presentation Designer. Technological Sports Cup 2025, Junior finalist, Algorithmic programming. Samsung Innovation Campus, With distinction, Big Data track. Research, 2 articles, Indexed in RINC / eLIBRARY.RU." width="900">
 </picture>
 </p>
