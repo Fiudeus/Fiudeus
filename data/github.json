@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "login": "Fiudeus",
-  "fetched_at": "2026-12-20T16:09:32.932230Z",
+  "fetched_at": "2026-12-21T10:28:20.470407Z",
   "source": "github-rest-public",
   "created_at": "2022-04-08T14:28:38Z",
   "repos": 13,
@@ -11,9 +11,9 @@
   "commits": 219,
   "prs": 24,
   "issues": 31,
-  "contributions": 744,
-  "period_start": "2025-12-21",
-  "period_end": "2026-12-20",
+  "contributions": 747,
+  "period_start": "2025-12-22",
+  "period_end": "2026-12-21",
   "languages": [
     {
       "name": "Python",
@@ -136,11 +136,6 @@
     }
   ],
   "days": [
-    {
-      "date": "2025-12-21",
-      "count": 0,
-      "level": 0
-    },
     {
       "date": "2025-12-22",
       "count": 0,
@@ -1958,11 +1953,16 @@
     },
     {
       "date": "2026-12-20",
-      "count": 29,
+      "count": 32,
       "level": 4
+    },
+    {
+      "date": "2026-12-21",
+      "count": 0,
+      "level": 0
     }
   ],
   "calendar_source": "github-graphql-contributions",
-  "last_public_activity": null,
-  "activity_source": "unavailable: public events request failed or malformed"
+  "last_public_activity": "2026-12-13T15:43:49Z",
+  "activity_source": "github-public-events"
 }
