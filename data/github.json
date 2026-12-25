@@ -1,19 +1,19 @@
 {
   "schema_version": 2,
   "login": "Fiudeus",
-  "fetched_at": "2026-12-24T10:15:41.264731Z",
+  "fetched_at": "2026-12-25T10:25:13.157816Z",
   "source": "github-rest-public",
   "created_at": "2022-04-08T14:28:38Z",
-  "repos": 13,
+  "repos": 14,
   "stars": 1,
   "followers": 2,
   "following": 6,
-  "commits": 228,
+  "commits": 233,
   "prs": 24,
   "issues": 31,
-  "contributions": 788,
-  "period_start": "2025-12-25",
-  "period_end": "2026-12-24",
+  "contributions": 798,
+  "period_start": "2025-12-26",
+  "period_end": "2026-12-25",
   "languages": [
     {
       "name": "Python",
@@ -47,19 +47,6 @@
         {
           "name": "Java",
           "bytes": 12247
-        }
-      ]
-    },
-    {
-      "name": "leetcode",
-      "languages": [
-        {
-          "name": "Python",
-          "bytes": 2667
-        },
-        {
-          "name": "C++",
-          "bytes": 581
         }
       ]
     },
@@ -100,6 +87,19 @@
       ]
     },
     {
+      "name": "ReinventingTheWheel",
+      "languages": [
+        {
+          "name": "Python",
+          "bytes": 2667
+        },
+        {
+          "name": "C++",
+          "bytes": 581
+        }
+      ]
+    },
+    {
       "name": "samsung-LogiRisk",
       "languages": [
         {
@@ -126,6 +126,10 @@
       ]
     },
     {
+      "name": "systemdementia",
+      "languages": []
+    },
+    {
       "name": "wallpaper-menu",
       "languages": [
         {
@@ -136,11 +140,6 @@
     }
   ],
   "days": [
-    {
-      "date": "2025-12-25",
-      "count": 0,
-      "level": 0
-    },
     {
       "date": "2025-12-26",
       "count": 0,
@@ -1958,11 +1957,16 @@
     },
     {
       "date": "2026-12-24",
-      "count": 2,
+      "count": 11,
+      "level": 2
+    },
+    {
+      "date": "2026-12-25",
+      "count": 1,
       "level": 1
     }
   ],
   "calendar_source": "github-graphql-contributions",
-  "last_public_activity": "2026-12-22T13:54:57Z",
+  "last_public_activity": "2026-12-24T19:18:24Z",
   "activity_source": "github-public-events"
 }
