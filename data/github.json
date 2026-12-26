@@ -1,19 +1,19 @@
 {
   "schema_version": 2,
   "login": "Fiudeus",
-  "fetched_at": "2026-12-25T10:25:13.157816Z",
+  "fetched_at": "2026-12-26T09:51:58.503401Z",
   "source": "github-rest-public",
   "created_at": "2022-04-08T14:28:38Z",
-  "repos": 14,
+  "repos": 15,
   "stars": 1,
   "followers": 2,
   "following": 6,
-  "commits": 233,
+  "commits": 234,
   "prs": 24,
   "issues": 31,
-  "contributions": 798,
-  "period_start": "2025-12-26",
-  "period_end": "2026-12-25",
+  "contributions": 804,
+  "period_start": "2025-12-27",
+  "period_end": "2026-12-26",
   "languages": [
     {
       "name": "Python",
@@ -117,6 +117,10 @@
       ]
     },
     {
+      "name": "SilksongStitchedMaps",
+      "languages": []
+    },
+    {
       "name": "Svetyashke",
       "languages": [
         {
@@ -140,11 +144,6 @@
     }
   ],
   "days": [
-    {
-      "date": "2025-12-26",
-      "count": 0,
-      "level": 0
-    },
     {
       "date": "2025-12-27",
       "count": 0,
@@ -1962,8 +1961,13 @@
     },
     {
       "date": "2026-12-25",
-      "count": 1,
+      "count": 7,
       "level": 1
+    },
+    {
+      "date": "2026-12-26",
+      "count": 0,
+      "level": 0
     }
   ],
   "calendar_source": "github-graphql-contributions",
