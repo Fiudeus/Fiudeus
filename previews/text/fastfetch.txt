@@ -2,12 +2,12 @@ Fiudeus@github ~ $ fastfetch --logo none
 
 Fiudeus@github
 ─────────────────────
-name       Artem                                 uptime     4 years, 262 days
+name       Artem                                 uptime     4 years, 263 days
 role       Data Scientist                        repos      15 public / 1 star
 study      Applied AI student                    commits    234 / last 12 months
 campus     Kursk State University                prs        24 / issues 31 / 12mo
 focus      ML / data / desktop / Linux           followers  2 / following 6
-                                                 streak     11 days / best 18 in 12mo
+                                                 streak     0 days / best 18 in 12mo
                                                  activity   804 contributions / 12mo
 
 languages  ██████████████████████████████████████████  11 public repos / bytes
