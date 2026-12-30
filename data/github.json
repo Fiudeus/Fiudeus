@@ -1,23 +1,23 @@
 {
   "schema_version": 2,
   "login": "Fiudeus",
-  "fetched_at": "2026-12-29T10:53:41.616703Z",
+  "fetched_at": "2026-12-30T10:40:30.829250Z",
   "source": "github-rest-public",
   "created_at": "2022-04-08T14:28:38Z",
-  "repos": 15,
+  "repos": 17,
   "stars": 1,
   "followers": 2,
   "following": 6,
-  "commits": 257,
+  "commits": 264,
   "prs": 24,
   "issues": 31,
-  "contributions": 834,
-  "period_start": "2025-12-30",
-  "period_end": "2026-12-29",
+  "contributions": 841,
+  "period_start": "2025-12-31",
+  "period_end": "2026-12-30",
   "languages": [
     {
       "name": "Python",
-      "bytes": 353041
+      "bytes": 354862
     },
     {
       "name": "Java",
@@ -46,6 +46,14 @@
   ],
   "language_repositories": [
     {
+      "name": "CrossBlood",
+      "languages": []
+    },
+    {
+      "name": "FullBleed",
+      "languages": []
+    },
+    {
       "name": "GlyphSignal",
       "languages": [
         {
@@ -59,7 +67,7 @@
       "languages": [
         {
           "name": "Python",
-          "bytes": 120195
+          "bytes": 122016
         }
       ]
     },
@@ -153,11 +161,6 @@
     }
   ],
   "days": [
-    {
-      "date": "2025-12-30",
-      "count": 2,
-      "level": 1
-    },
     {
       "date": "2025-12-31",
       "count": 4,
@@ -1970,16 +1973,21 @@
     },
     {
       "date": "2026-12-28",
-      "count": 1,
+      "count": 2,
       "level": 1
     },
     {
       "date": "2026-12-29",
-      "count": 0,
-      "level": 0
+      "count": 1,
+      "level": 1
+    },
+    {
+      "date": "2026-12-30",
+      "count": 7,
+      "level": 1
     }
   ],
   "calendar_source": "github-graphql-contributions",
-  "last_public_activity": "2026-12-27T19:42:18Z",
+  "last_public_activity": "2026-12-30T00:03:10Z",
   "activity_source": "github-public-events"
 }
