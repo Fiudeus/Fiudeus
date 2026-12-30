@@ -4,11 +4,11 @@ Fiudeus@github
 ─────────────────────
 name       Artem                                 uptime     4 years, 266 days
 role       Data Scientist                        repos      17 public / 1 star
-study      Applied AI student                    commits    264 / last 12 months
+study      Applied AI student                    commits    265 / last 12 months
 campus     Kursk State University                prs        24 / issues 31 / 12mo
 focus      ML / data / desktop / Linux           followers  2 / following 6
                                                  streak     16 days / best 18 in 12mo
-                                                 activity   841 contributions / 12mo
+                                                 activity   843 contributions / 12mo
 
 languages  ██████████████████████████████████████████  13 public repos / bytes
-           ● Python 67.0%  ● Java 18.6%  ● C# 12.8%  ● other 1.6%
+           ● Python 60.9%  ● Java 16.9%  ● C# 11.7%  ● other 10.5%
