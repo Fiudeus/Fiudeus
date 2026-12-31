@@ -1,23 +1,31 @@
 {
   "schema_version": 2,
   "login": "Fiudeus",
-  "fetched_at": "2026-12-31T10:46:43.364046Z",
+  "fetched_at": "2026-12-31T15:25:56.321764Z",
   "source": "github-rest-public",
   "created_at": "2022-04-08T14:28:38Z",
-  "repos": 17,
+  "repos": 18,
   "stars": 1,
   "followers": 2,
   "following": 6,
-  "commits": 265,
+  "commits": 267,
   "prs": 24,
   "issues": 31,
-  "contributions": 845,
+  "contributions": 848,
   "period_start": "2026-01-01",
   "period_end": "2026-12-31",
   "languages": [
     {
+      "name": "Jupyter Notebook",
+      "bytes": 985428
+    },
+    {
       "name": "Python",
-      "bytes": 354862
+      "bytes": 556724
+    },
+    {
+      "name": "TypeScript",
+      "bytes": 169079
     },
     {
       "name": "Java",
@@ -28,6 +36,10 @@
       "bytes": 68033
     },
     {
+      "name": "CSS",
+      "bytes": 57894
+    },
+    {
       "name": "C",
       "bytes": 42615
     },
@@ -36,20 +48,24 @@
       "bytes": 7005
     },
     {
-      "name": "Jupyter Notebook",
-      "bytes": 5616
-    },
-    {
       "name": "PowerShell",
       "bytes": 3996
+    },
+    {
+      "name": "Dockerfile",
+      "bytes": 2050
     },
     {
       "name": "Shell",
       "bytes": 1377
     },
     {
-      "name": "Dockerfile",
-      "bytes": 644
+      "name": "HTML",
+      "bytes": 1015
+    },
+    {
+      "name": "Mako",
+      "bytes": 468
     }
   ],
   "language_repositories": [
@@ -155,6 +171,39 @@
         {
           "name": "C#",
           "bytes": 68033
+        }
+      ]
+    },
+    {
+      "name": "SlopDetector",
+      "languages": [
+        {
+          "name": "Jupyter Notebook",
+          "bytes": 979812
+        },
+        {
+          "name": "Python",
+          "bytes": 201862
+        },
+        {
+          "name": "TypeScript",
+          "bytes": 169079
+        },
+        {
+          "name": "CSS",
+          "bytes": 57894
+        },
+        {
+          "name": "Dockerfile",
+          "bytes": 1406
+        },
+        {
+          "name": "HTML",
+          "bytes": 1015
+        },
+        {
+          "name": "Mako",
+          "bytes": 468
         }
       ]
     },
@@ -2004,11 +2053,11 @@
     },
     {
       "date": "2026-12-31",
-      "count": 6,
+      "count": 9,
       "level": 1
     }
   ],
   "calendar_source": "github-graphql-contributions",
-  "last_public_activity": "2026-12-30T17:53:30Z",
+  "last_public_activity": "2026-12-31T12:35:42Z",
   "activity_source": "github-public-events"
 }
